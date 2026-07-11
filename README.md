@@ -3,14 +3,17 @@
 ### [Settings.py](http://Settings.py) Configuration
 
 ```python
-# Email Backend Configuration
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = '[smtp.gmail.com](http://smtp.gmail.com)'  # For Gmail
+# settings.py
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = '[your-email@gmail.com](mailto:your-email@gmail.com)'
-EMAIL_HOST_PASSWORD = 'your-app-password'
-DEFAULT_FROM_EMAIL = '[your-email@gmail.com](mailto:your-email@gmail.com)'
+
+EMAIL_HOST_USER = "your_email@gmail.com"
+EMAIL_HOST_PASSWORD = "your_app_password"
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 ```
 
 > **Note:** For Gmail, you need to use an App Password, not your regular password. Enable 2-factor authentication and generate an app password from your Google Account settings.
@@ -20,12 +23,13 @@ DEFAULT_FROM_EMAIL = '[your-email@gmail.com](mailto:your-email@gmail.com)'
 
 ```python
 from django.core.mail import send_mail
+from django.conf import settings
 
 send_mail(
-    'Subject here',
-    'Here is the message.',
-    '[from@example.com](mailto:from@example.com)',   #host user email(from)
-    ['[to@example.com](mailto:to@example.com)'],   #receiver (to)
+    subject="Welcome",
+    message="Thank you for registering.",
+    from_email=settings.DEFAULT_FROM_EMAIL,
+    recipient_list=["user@example.com"],
     fail_silently=False,
 )
 ```
@@ -34,47 +38,67 @@ send_mail(
 
 ```python
 from django.core.mail import EmailMultiAlternatives
+from django.conf import settings
 
-subject = 'Hello from Django'
-text_content = 'This is an important message.'
-html_content = '<p>This is an <strong>important</strong> message.</p>'
-from_email = '[from@example.com](mailto:from@example.com)'
-to_list = ['[to@example.com](mailto:to@example.com)']
+subject = "Welcome"
+from_email = settings.DEFAULT_FROM_EMAIL
+to = ["user@example.com"]
 
-msg = EmailMultiAlternatives(subject, text_content, from_email, to_list)
-msg.attach_alternative(html_content, "text/html")
-msg.send()
+text_content = "Welcome to our website."
+html_content = """
+<h2>Welcome!</h2>
+<p>Thank you for joining our website.</p>
+"""
+
+email = EmailMultiAlternatives(
+    subject,
+    text_content,
+    from_email,
+    to,
+)
+
+email.attach_alternative(html_content, "text/html")
+email.send()
 ```
 
 ### Sending Email with Attachments
 
 ```python
 from django.core.mail import EmailMessage
+from django.conf import settings
 
 email = EmailMessage(
-    'Subject',
-    'Body goes here',
-    '[from@example.com](mailto:from@example.com)',
-    ['[to@example.com](mailto:to@example.com)'],
+    subject="Invoice",
+    body="Please find the attached invoice.",
+    from_email=settings.DEFAULT_FROM_EMAIL,
+    to=["user@example.com"],
 )
-email.attach_file('/path/to/file.pdf')
+
+email.attach_file("media/invoice.pdf")
 email.send()
 ```
 
 ### Using Email Templates
 
 ```python
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
+from django.core.mail import EmailMultiAlternatives
+from django.conf import settings
 
-html_message = render_to_string('email_template.html', {'context': 'values'})
-send_mail(
-    'Subject',
-    'Plain text message',
-    '[from@example.com](mailto:from@example.com)',
-    ['[to@example.com](mailto:to@example.com)'],
-    html_message=html_message,
+html_content = render_to_string(
+    "email/welcome.html",
+    {"name": "John"},
 )
+
+email = EmailMultiAlternatives(
+    "Welcome",
+    "Welcome to our website.",
+    settings.DEFAULT_FROM_EMAIL,
+    ["user@example.com"],
+)
+
+email.attach_alternative(html_content, "text/html")
+email.send()
 ```
 
 ---
